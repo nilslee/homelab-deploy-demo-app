@@ -1,0 +1,13 @@
+# Build output
+/bin/
+/tmp/
+coverage.out
+
+# score-k8s state and CI output: never commit
+/.score-k8s/
+/artifact/
+/manifests.yaml
+
+# Local settings
+.env
+.DS_Store

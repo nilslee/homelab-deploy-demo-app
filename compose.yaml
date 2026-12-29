@@ -1,0 +1,45 @@
+# Local development only. On the homelab, the platform creates Postgres (CNPG) and the
+# Secrets from score.yaml. Start with: make up    Open: http://localhost:8080
+name: demo-app
+
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: app
+      POSTGRES_DB: app
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app -d app"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  app:
+    build:
+      context: .
+      args:
+        VERSION: local
+    environment:
+      DATABASE_URL: postgresql://app:app@db:5432/app?sslmode=disable
+      API_TOKEN: dev-token            # local only, not a real secret
+      APP_ENV: development
+      LOG_LEVEL: debug
+      PUBLIC_BASE_URL: http://localhost:8080
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "/app/demo-app", "healthcheck"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  pgdata:

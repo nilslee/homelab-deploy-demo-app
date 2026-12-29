@@ -1,0 +1,10 @@
+# Accepted CVEs for release.yaml and pr.yaml (Trivy).
+#
+# Trivy stops a release on a CRITICAL CVE that has a fix. Add an exception only when
+# the fix is not usable yet. Write one ID per line, after a comment with the reason,
+# the person who accepted it and a review date. Remove the line at the review date.
+#
+# Example:
+#   # Reason: not reachable, the app does not parse X.509 from users.
+#   # Accepted by: nilslee. Review: 2027-03-01.
+#   CVE-2026-00000

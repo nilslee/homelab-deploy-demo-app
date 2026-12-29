@@ -1,0 +1,10 @@
+.git
+.github
+.score-k8s
+artifact
+bin
+tmp
+*.md
+compose.yaml
+Makefile
+.env

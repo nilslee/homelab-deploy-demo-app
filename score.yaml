@@ -1,0 +1,40 @@
+# What demo-app IS and NEEDS. Nothing here depends on the environment: the deploy repo sets
+# the real hostnames and URLs, and the secret store holds the API token.
+# score-k8s turns this into a Deployment and a Service, and each resource below into a
+# platform object (a Crossplane XR or an HTTPRoute) through the homelab provisioners.
+apiVersion: score.dev/v1b1
+metadata:
+  name: demo-app
+
+containers:
+  main:
+    image: .                     # release CI passes --image <registry>/apps/demo-app@sha256:...
+    variables:
+      # Plain settings: defaults here, environments override them by name.
+      APP_ENV: development
+      LOG_LEVEL: info
+      PUBLIC_BASE_URL: http://demo-app.invalid
+      # From resources: these become secretKeyRefs to demo-app-<resource>-connection.
+      DATABASE_URL: ${resources.db.uri}
+      API_TOKEN: ${resources.api-token.value}
+    resources:
+      requests: { cpu: 50m, memory: 64Mi }
+      limits: { memory: 128Mi }
+    livenessProbe:
+      httpGet: { path: /healthz, port: 8080 }
+    readinessProbe:
+      httpGet: { path: /readyz, port: 8080 }
+
+service:
+  ports:
+    web: { port: 80, targetPort: 8080 }
+
+resources:
+  db:                            # → PostgresInstance demo-app-db → Secret demo-app-db-connection
+    type: postgres
+    params: { version: 17 }
+  api-token:                     # → AppSecret demo-app-api-token: the token for API writes
+    type: secret
+  route:                         # → HTTPRoute demo-app-route. The deploy repo sets the real host.
+    type: route
+    params: { host: demo-app.invalid, path: /, port: 80 }
